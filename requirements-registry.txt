@@ -1,0 +1,4 @@
+-r requirements.txt
+mlflow-skinny==3.19.0
+pandas>=2.2,<4
+pyarrow>=18

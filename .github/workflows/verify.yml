@@ -1,0 +1,65 @@
+name: Verify and package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      TEST_DATABASE_URL: postgresql://driftwatch:ci-local@127.0.0.1/driftwatch_test
+      DATABASE_URL: postgresql://driftwatch:ci-local@127.0.0.1/driftwatch_browser
+      DW_DISPOSABLE_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start native PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "CREATE ROLE driftwatch LOGIN PASSWORD 'ci-local'"
+          sudo -u postgres createdb -O driftwatch driftwatch_test
+          sudo -u postgres createdb -O driftwatch driftwatch_browser
+      - run: pip install -r requirements-dev.txt -r requirements-ml.txt -r requirements-registry.txt pip-audit
+      - run: ruff check backend tests ops sdk launch.py examples
+      - run: python -m pytest --cov=backend --cov-fail-under=90 --cov-report=term-missing
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - name: Test in Chromium
+        run: |
+          python -m playwright install --with-deps chromium
+          python launch.py --no-browser > server.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --fail --retry 90 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/bootstrap
+          python tests/browser_flow.py
+          python ops/benchmark.py
+      - name: Audit JavaScript dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Audit Python dependencies
+        run: pip-audit
+      - name: Package verified native build
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: driftwatch-native
+          path: |
+            backend
+            !backend/**/__pycache__
+            frontend/dist
+            ops
+            sdk
+            examples
+            docs
+            requirements*.txt
+            launch.py
+            alembic.ini
+            start.cmd
+            README.md

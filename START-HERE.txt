@@ -1,0 +1,20 @@
+DriftWatch | Quick start on Windows
+
+1. Extract the whole ZIP into a writable directory.
+2. Install 64-bit Python 3.12 to 3.14 with the Python launcher and start your local PostgreSQL server.
+3. Double-click start.cmd or run .\start.cmd in PowerShell.
+4. Enter the port, role and password for PostgreSQL. Use a dedicated database.
+   Accept creation of driftwatch if prompted. You can also create it first in pgAdmin.
+   Saving the connection stores the password locally in .env. Keep that file private.
+5. Let the first run finish installing packages and creating eight example models.
+6. Go to http://127.0.0.1:8000 and create the first administrator account.
+7. Open Retraining. Approve the customer churn job, review the comparison and deploy.
+   Go to Simulation lab. Select Customer churn and run the default scenario again.
+   Inspect Performance once the labels arrive.
+
+Keep the terminal open while using DriftWatch. Press Ctrl+C to stop.
+For an empty database run .\start.cmd --empty on each launch.
+The prebuilt interface is included in frontend/dist. Node.js is only needed to edit it.
+See README.md for troubleshooting, custom datasets, API keys, tests and Grafana.
+
+Back up PostgreSQL and .dw-secret before upgrading. See docs/operations.md for optional tree models, email and tenant configuration.

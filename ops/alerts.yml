@@ -1,0 +1,31 @@
+groups:
+  - name: driftwatch
+    rules:
+      - alert: DriftWatchUnavailable
+        expr: up{job="driftwatch"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: DriftWatch scrape failed for one minute
+      - alert: DriftWatchOverdueLabels
+        expr: dw_labels_overdue_seconds{job="driftwatch"} > 60
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Check delayed label processing and worker availability
+      - alert: DriftWatchUndeliveredNotifications
+        expr: dw_webhook_failures{job="driftwatch"} > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Webhook delivery exhausted its retry budget
+      - alert: DriftWatchServerErrors
+        expr: sum by(instance) (increase(dw_requests_total{job="driftwatch",status=~"5.."}[5m])) >= 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Repeated server errors in DriftWatch

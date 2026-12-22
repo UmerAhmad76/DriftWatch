@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+.ruff_cache/
+node_modules/
+frontend/dist/
+mlruns/
+*.log
+*.db
+
+.dw-secret
+*.dump
+
+/DriftWatch-Windows.zip

@@ -1,0 +1,184 @@
+{
+  "title": "DriftWatch | Model operations",
+  "uid": "driftwatch-local",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "panels": [
+    {
+      "title": "Data drift \u00b7 max PSI",
+      "type": "timeseries",
+      "id": 1,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, data_psi AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "title": "Prediction drift \u00b7 PSI",
+      "type": "timeseries",
+      "id": 2,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, prediction_psi AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "title": "Performance loss",
+      "type": "timeseries",
+      "id": 3,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, performance_loss AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "title": "Label coverage",
+      "type": "timeseries",
+      "id": 4,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, label_coverage AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "title": "Missing inputs",
+      "type": "timeseries",
+      "id": 5,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, missing_values AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "title": "Predictions per window",
+      "type": "timeseries",
+      "id": 6,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_POSTGRES}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_POSTGRES}"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, events AS value, model_name || ' v' || version::text AS metric FROM dw_monitoring WHERE $__timeFilter(time) ORDER BY time"
+        }
+      ]
+    }
+  ],
+  "__inputs": [
+    {
+      "name": "DS_POSTGRES",
+      "label": "PostgreSQL",
+      "type": "datasource",
+      "pluginId": "grafana-postgresql-datasource",
+      "pluginName": "PostgreSQL"
+    }
+  ]
+}
